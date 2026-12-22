@@ -59,7 +59,6 @@ async function main() {
   // connection recover instead of silently swallowing interactions forever.
   touchHeartbeat();
   client.on('clientReady', touchHeartbeat);
-  client.on('ready', touchHeartbeat); // discord.js v14 forward-compat
   const hb = setInterval(() => {
     if (client.ws && client.ws.status === Status.Ready) {
       touchHeartbeat();
