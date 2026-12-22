@@ -1,6 +1,6 @@
 'use strict';
 
-const { SlashCommandBuilder } = require('discord.js');
+const { SlashCommandBuilder, MessageFlags } = require('discord.js');
 const { config } = require('../config');
 const verification = require('../lib/verification');
 const log = require('../logger');
@@ -26,7 +26,7 @@ module.exports = {
 
   async execute(interaction) {
     // All replies ephemeral so the email is never shown in-channel.
-    await interaction.deferReply({ ephemeral: true });
+    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
     // Channel gate.
     if (interaction.channelId !== config.verifyChannelId) {
