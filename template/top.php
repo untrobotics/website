@@ -4,8 +4,6 @@ require_once('config.php');
 require_once('classes/untrobotics.php');
 require_once(__DIR__ . '/result-card.php');
 
-use SendGrid\Mail\Attachment;
-
 $base = BASE; // for legacy support
 
 // URW-52 URL-safety helpers (safe_returnto / returnto_qs), extracted so they can
