@@ -258,3 +258,20 @@ of the Gmail catch-all. The handler is now gated by a shared secret.
     `RewriteCond %{HTTP:X-Forwarded-Proto} !=https` to `.htaccess`.
   - To test a page without the HTTPS redirect, hit the pod with `Host: localhost`
     (the `.htaccess` localhost exception skips the redirect).
+
+- **2026-12-04: reboot onto kernel 7.0.0-44 blocked signals inside every container.**
+  Ubuntu 26.04 sets `kernel.apparmor_restrict_unprivileged_unconfined=1`, so container
+  processes get the stacked label `cri-containerd.apparmor.d//&unconfined`. The default
+  profile from k3s's embedded containerd (2.3.2) only allows signals to the unstacked
+  label. Symptoms: ingress-nginx never Ready (`nginx: kill(22, 1) failed (13: Permission
+  denied)`), all sites unreachable, mysql entrypoint hung before starting mysqld.
+  Tracked upstream as k3s-io/k3s#15079 and containerd/containerd#14485.
+  - Fix on the host: `/etc/apparmor.d/cri-containerd.apparmor.d` is a copy of the
+    containerd default profile plus `signal` and `ptrace` rules for the stacked label.
+    Load with `sudo apparmor_parser -r /etc/apparmor.d/cri-containerd.apparmor.d`.
+    `apparmor.service` loads it at boot. Reboot persistence is not yet tested.
+  - After loading it, delete pods whose entrypoint hung at boot (both `mysql-0` pods
+    and `discord-bot` needed this).
+  - Delete the file once k3s embeds containerd 2.3.8 or later, which has the rule.
+  - Also that day: 18 OS updates applied, and a pre-reboot dump of the prod database
+    saved at `~/backups/prod-mysql-20261204-prereboot.sql.gz` on dev2.
