@@ -20,7 +20,8 @@ if (isset($_POST['email'])) {
         }
         $q = $db->query("SELECT * FROM `users` WHERE `email` = '" . $db->real_escape_string($_POST['email']) . "' LIMIT 1");
         if ($q->num_rows == 0) {
-            $error = "The e-mail address you entered is not in our database.";
+            // Generic response so this endpoint cannot be used to enumerate registered emails.
+            $success = "If that e-mail address is in our system, recovery instructions have been sent.";
             break;
         } else {
             $r = $q->fetch_array(MYSQLI_ASSOC);
@@ -69,7 +70,7 @@ Best regards,
 <br>" . WEBSITE_NAME . "</html>"
                 )
             ) {
-                $success = "Recovery instructions have been sent to your e-mail address.";
+                $success = "If that e-mail address is in our system, recovery instructions have been sent.";
             } else {
                 $error = "Unable to send e-mail, please contact support.";
             }
