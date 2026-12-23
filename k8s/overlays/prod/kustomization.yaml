@@ -42,4 +42,4 @@ images:
     newTag: "sha-29f87cb"
   - name: untrobotics-discord-bot
     newName: ghcr.io/untrobotics/website-discord-bot
-    newTag: "sha-7354084"
+    newTag: "sha-29aa2cc"
