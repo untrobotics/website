@@ -164,6 +164,27 @@ force-push — protection forbids it and you don't need it.)
 The GHCR pull secret (`ghcr-pull`) PAT expired. See the ghcr-pull note in
 `k8s/overlays/prod/kustomization.yaml` and `runbook.md`.
 
+### 5. A release is green but a pod stays on its old image  *(2026-12-23)*
+
+**Symptom:** `develop`→`master` is merged, the master build is green, yet a
+pod that should have changed is still running its previous sha.
+
+**Cause:** `deploy-prod` pins only the images in that run's `detect` matrix.
+If an image's build was skipped or failed on the run meant to ship it, its
+`newTag` in `k8s/overlays/prod/kustomization.yaml` is never touched, so it
+stays on the old sha. A later release that does not change that image's source
+never rebuilds it (not in the matrix), so it is never re-pinned either, and the
+orphaned pin persists release after release.
+
+**Example:** the discord-bot security bump built fine as `sha-29aa2cc`, but that
+run's `deploy-prod` was skipped because the website image failed to build in the
+same matrix, so prod stayed on the old `sha-7354084`.
+
+**Fix:** re-pin the orphaned image's `newTag` to its already-built sha by hand
+in `k8s/overlays/prod/kustomization.yaml` (confirm the tag exists in GHCR with a
+build-log check), commit it through a release. The master build re-pins only the
+images it rebuilds, so a hand-set pin on an untouched image is left intact.
+
 ---
 
 ## Diagnosing "did my push deploy?"
