@@ -53,6 +53,9 @@ RUN a2enmod rewrite headers deflate \
 # Gzip text assets (CSS/JS/HTML/SVG/JSON) on every response.
 COPY docker/apache/compression.conf /etc/apache2/conf-enabled/compression.conf
 
+# Deny web access to the directories the app can write to.
+COPY docker/apache/writable-dirs.conf /etc/apache2/conf-enabled/writable-dirs.conf
+
 # Pipe the Apache error log to a shared file (for the Discord log-forwarder
 # sidecar) AND keep it on stderr (kubectl logs). The server-scope piped logger
 # is in error-log.conf; drop the vhost ErrorLog so the vhost inherits it.
@@ -81,8 +84,11 @@ RUN composer install --no-dev --no-interaction --prefer-dist \
 RUN composer install --no-dev --no-interaction --prefer-dist \
         --working-dir=api/mailer
 
-# Runtime-writable directories + ownership.
-RUN mkdir -p paypal/logs api/rocketry/gps/locations cron \
-    && chown -R www-data:www-data /var/www/html
+# The webroot is root-owned so Apache cannot modify code. Every directory made
+# writable here must also be denied in docker/apache/writable-dirs.conf.
+RUN mkdir -p paypal/logs admin/logging api/robots/tunnel-status cron \
+    && chown -R root:root /var/www/html \
+    && chmod -R u=rwX,go=rX /var/www/html \
+    && chown -R www-data:www-data paypal/logs admin/logging api/robots/tunnel-status
 
 EXPOSE 80
