@@ -1,6 +1,7 @@
 <?php
 require('../template/top.php');
 require(BASE . '/template/functions/hash.php');
+require(BASE . '/api/discord/bots/admin.php');
 if (!empty($_POST)) {
 	$name = $_POST['name'];
 	$email = $_POST['email'];
