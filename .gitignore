@@ -101,7 +101,6 @@ node_modules/
 
 # Runtime-generated data (written by the app/cron at runtime, not source)
 cron/total-members.txt
-api/rocketry/gps/locations/
 botathon/old/teamScores.json
 
 # Real deploy secrets (per-server, never committed)

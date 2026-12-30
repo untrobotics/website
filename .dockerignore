@@ -31,7 +31,6 @@ api/mailer/vendor
 paypal/logs
 *.log
 cron/total-members.txt
-api/rocketry/gps/locations
 
 # --- Docs / project memory (irrelevant to runtime) --------------------------
 *.md
